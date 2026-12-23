@@ -124,7 +124,7 @@ Three, each with a clear gain. The tool and the card stay the same.
 
 ### 3. Tie `nyt_dias` to a slide, not a number
 
-**Problem:** `efter` is a number, and the order isn't checked. If slides were moved, or an earlier card was rejected, the new slide lands in the wrong place.
+**Problem:** `efter` is a number, and the order isn't checked. Iqra turns a missing `efter` into a number when the proposal is made, and counts the new slides before it in the same call, so several at the end keep their order (**tested in Iqra**). If slides were moved, or an earlier card was rejected, the new slide lands in the wrong place.
 
 **Change:** store the id of the slide that `efter` meant (`id` in `document.inspect`) and find its number on approval. For a slide after another proposed slide, use the id that `slide.new` answered.
 
@@ -248,6 +248,5 @@ PDF and other exports arrive as `deckcraft:save` with `saveAs: false`, like an o
 
 These may already be handled. They are questions, not proposals.
 
-- When `efter` is left out, is "last" decided when the proposal is made or when it is approved?
 - What is stored for a proposal when `window.deckcraft` answers "did not answer within 30 s"?
 - What does the user see if Convex can't store the bytes from `deckcraft:save`? DeckCraft has by then marked the presentation as saved (**tested**).
