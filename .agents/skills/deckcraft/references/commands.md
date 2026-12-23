@@ -18,7 +18,9 @@ You never name these. Iqra runs them; the list is fixed.
 |---|---|---|
 | `document.inspect`, `slide.inspect` `{index}` | Reads the presentation | read |
 | `slide.go` `{index}`, `edit.select` `{ids}` | Shows the user the place | read |
-| `text.set` `{id, text}` | Approves `ret_tekst` | change |
+| `text.replace` `{text, with, matchCase, at}` | Approves `ret_tekst`: only the words that differ | change |
+| `text.edit`, `text.select`, `text.insert`, `text.delete`, `text.exit` | Approves `ret_tekst`, when a line is added or removed | change |
+| `text.set` `{id, slide, text}` | Approves `ret_tekst`, only when a part can't be replaced, such as a date field | change |
 | `slide.new` `{at, title, body, layout}` | Approves `nyt_dias` | change |
 | `insert.textBox` `{text, rect}` | Approves `nyt_dias`, when the layout has no room for the bullets | change |
 | `file.save` | Saves after approval | always |
@@ -148,6 +150,5 @@ Never propose these.
 | `document.inspect`, `slide.inspect`, `shape.inspect`, `text.find` | Snapshot and place | read |
 | `file.render`, `file.saveBytes` | Later: picture before and after, made in a copy | read |
 | `slide.go`, `edit.select`, `edit.deselect`, `text.edit`, `text.select`, `text.exit`, `table.selectCells` | Go to the place and back | change |
-| `text.replace`, `text.insert`, `text.delete` | Write text without losing emphasis (proposal 1) | change |
 | `edit.undo` | Roll back a failed proposal | always |
 | `file.save` | Save after approval | always |

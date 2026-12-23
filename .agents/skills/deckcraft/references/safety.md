@@ -12,19 +12,20 @@
 
 DeckCraft has **no tracked changes** for ordinary edits. `review.accept` and `review.reject` only belong to a comparison with another file (`crates/engine/src/cmd/review.rs:65`). A proposal can't stand in the slide and wait, and an approved change leaves no mark.
 
-## What `text.set` does to a box
+## What a correction does to the look of a box
 
-Iqra approves `ret_tekst` with `text.set`. It writes the whole box again and gives every line the formatting of the first piece of text (`crates/engine/src/cmd/text/caret.rs:348`). Tested:
+Iqra approves `ret_tekst` by replacing only the words that differ (`slideText.js` in Iqra). Tested through Iqra's own bridge:
 
-| Before | After a correction elsewhere in the box |
+| In the box | After a correction |
 |---|---|
-| A word in the middle is bold | The word is no longer bold |
-| The **first** word is bold | **The whole box** is bold |
-| The first line is a link | The whole box is that link |
-| Indented bullets, same number of lines | Indents are kept |
-| Indented bullets, a new line in the middle | Indents follow the line number, so a later bullet can lose its indent or get one |
+| Bold words and links, also the first word | Unchanged |
+| A word that is itself replaced | The new word looks like the old one |
+| Indented bullets, a new line in the middle | The others keep their indents; the new line looks like the line above it |
+| A new first line | Looks like the line that was first |
+| A line that is written quite anew | The first words look like the words they replace |
+| A date field or an equation in the text | Can't be replaced in part. The whole box is written with `text.set`, and its emphasis can be lost or spread |
 
-The snapshot has only the text, so the agent can't see any of this. That is why the warning is always given.
+`text.set` gives every line the formatting of the first piece of text (`crates/engine/src/cmd/text/caret.rs:348`): a bold or linked first word makes the whole box bold or a link. Before 23 December 2026 Iqra wrote every correction that way.
 
 ## How much text fits
 
@@ -33,7 +34,7 @@ Tested in a new "Title and Content" slide: 8 one-line bullets keep the normal si
 ## Undo
 
 - One shared list of undo steps for the user and the agent. Undo takes the newest step first, so it also removes what the user did after the proposal. Typing gives a step for each letter.
-- Tested: an approved `ret_tekst` is one step, "Set Text". A new slide is one step, "New Slide"; with an extra text box it is two. Each command in part 2 is one step.
+- Tested: an approved `ret_tekst` is one step for each place that changes. A new slide is one step, "New Slide"; with an extra text box it is two. Each command in part 2 is one step.
 - A command that succeeds without changing anything can also give a step.
 - The list holds 500 steps (tested), or less when the steps take more than 256 MB (`crates/engine/src/lib.rs:947`). DeckCraft shows only the name of the next step, not how many there are.
 - **Redo is a trap:** a change that is made and undone in the user's own document can be brought back with redo (tested). Never use that to make a preview.
@@ -65,7 +66,7 @@ These answered without an error although the setting was wrong (tested):
 ## When the user is typing
 
 - What the user has already typed is kept.
-- Tested: when the bridge goes to another slide, the user loses the text cursor, and the next letters disappear.
+- When a command goes to another slide, the user loses the text cursor, and the next letters disappear. Iqra corrects text without changing slide, or sends the commands and the way back in one go. Tested: 40 letters typed during three approvals were all kept.
 - If the user has changed the same box, the old text no longer matches and the proposal is refused.
 
 ## Limits

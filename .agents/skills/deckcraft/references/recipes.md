@@ -18,7 +18,7 @@ One number in a box with three bullets. All three lines are in `tekst`:
 {"forslag":[{"handling":"ret_tekst","dias":2,"boks":"262","tekst":"240 medlemmer\nOmsætningen steg med 14 procent\nNyt klublokale på vej","begrundelse":"12 procent rettes til 14 procent"}]}
 ```
 
-Message: "Jeg har foreslået at rette 12 procent til 14 procent på slide 2. Hele teksten i boksen skrives om. Er enkelte ord fremhævet, kan fremhævningen forsvinde eller brede sig til hele boksen. Jeg kan ikke se sliden, så kig selv på den, når du har godkendt."
+Message: "Jeg har foreslået at rette 12 procent til 14 procent på slide 2. Jeg kan ikke se sliden, så kig selv på den, når du har godkendt."
 
 **Check:** the new number is there, and the other lines are unchanged.
 
@@ -34,7 +34,7 @@ The new line stands where it belongs, in the whole text:
 {"forslag":[{"handling":"ret_tekst","dias":5,"boks":"273","tekst":"Flere medlemmer\nNy hjemmeside\nSommerfest 14. juni","begrundelse":"Tilføjer punktet Ny hjemmeside"}]}
 ```
 
-DeckCraft keeps indents by line number, and you can't see them. Add to the message: "Er punkter rykket ind, kan indrykningen flytte sig."
+The new bullet gets the indent and the look of the line above it. Add to the message: "Det nye punkt får samme udseende som linjen over."
 
 **Check:** the order of the lines.
 
@@ -76,7 +76,7 @@ Propose the old text again:
 {"forslag":[{"handling":"ret_tekst","dias":2,"boks":"261","tekst":"Status","begrundelse":"Sætter den gamle titel tilbage"}]}
 ```
 
-Lost emphasis doesn't come back that way. For that, and for a new slide, point to undo in DeckCraft: "Fortryd i DeckCraft tager den nyeste ændring først, også dine egne. Den tidligere version ligger i Filer."
+Lines that were removed come back without their own look. For that, and for a new slide, point to undo in DeckCraft: "Fortryd i DeckCraft tager den nyeste ændring først, også dine egne. Den tidligere version ligger i Filer."
 
 ## 8. What you can't do
 
@@ -190,7 +190,7 @@ Don't describe a picture you haven't seen; ask the user.
 {"slide":2,"objekt":"262","find":"12 procent","trin":[{"vaerktoej":"format.bold","indstillinger":{"on":true}}],"begrundelse":"Gør ordene '12 procent' fede. …"}
 ```
 
-Correct the text first. As long as Iqra writes with `text.set`, a later `ret_tekst` removes the emphasis again.
+A later `ret_tekst` keeps the emphasis, as long as the words are kept.
 
 ## 17. Look of the presentation
 

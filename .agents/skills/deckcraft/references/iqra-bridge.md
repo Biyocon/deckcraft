@@ -2,7 +2,7 @@
 
 For developers. The agent doesn't need this file to do its work.
 
-**Source:** the user's description of Iqra at `main`, commit `f0d2047` (2026-12-23). Iqra's code was not read or run here. Statements marked **tested** were run against DeckCraft 0.20.0 (`e26adcac`) in Chromium, with a test copy of the bridge. `main` pointed at the official 0.20.0 at that time; the update to `e26adcac` was ready but not merged.
+**Source:** the user's description of Iqra at `main`, commit `f0d2047` (2026-12-23). Later the same day the bridge was changed and run (branch `claude/great-curie-64y189` in Iqra). Statements marked **tested** were run against DeckCraft 0.20.0 (`e26adcac`) in Chromium, with a test copy of the bridge. `main` pointed at the official 0.20.0 at that time; the update to `e26adcac` was ready but not merged.
 
 # Part 1: works today
 
@@ -70,7 +70,7 @@ Iqra and DeckCraft have **different** origins; the bridge and DeckCraft share on
 |---|---|
 | Read | `docInspect({})`, `slide.inspect {index}` per slide |
 | Show | `slide.go {index}`, `edit.select {ids}` |
-| Approve `ret_tekst` | `slide.go {index}`, `text.set {id, text}` |
+| Approve `ret_tekst` | `text.replace`, and more when lines are added or removed. See below |
 | Approve `nyt_dias` | `slide.new {at, title, body, layout}`, sometimes `insert.textBox {text, rect}` |
 | Save | `file.save` |
 
@@ -85,48 +85,36 @@ Iqra and DeckCraft have **different** origins; the bridge and DeckCraft share on
 | Situation | What happens |
 |---|---|
 | The text has changed since | Nothing is written, and the card explains it |
-| A call after `slide.new` fails | Today the slide stays, half made (proposal 4) |
+| A call after `slide.new` fails | Today the slide stays, half made (proposal 2) |
 | No answer within 30 s | The outcome is **unknown**. Read again before anything is repeated or stored as rejected |
 | The connection is lost | The proposal stays waiting in Convex |
 | Undo | No tool for the agent. The user undoes in DeckCraft or takes an earlier version in Filer |
 
+## How a text is written
+
+Built in Iqra on 23 December 2026 (`artifacts/craft-host/page/slideText.js`) and **tested** in the real bridge.
+
+- The old and the new text are compared line by line and word by word. Each part that differs becomes one `text.replace`:
+  `{"text":"12","with":"14","matchCase":true,"at":{"slide":1,"shape":262,"para":1,"start":21,"end":23}}`. `slide` and `para` count from 0; `start` and `end` are characters, not bytes. What is only added takes a neighbouring word along, since `text` must not be empty.
+- A line that is added or removed: `text.edit`, `text.select`, `text.insert` or `text.delete`, `text.exit`. Not `text.replace`, which makes a line break inside the bullet.
+- `text.replace` takes the slide itself, so the user is not moved. The others work on the slide in front. They are sent in one go together with the way back to the user's slide and cursor. DeckCraft runs calls that wait together before it looks at the keyboard, so no letter is lost.
+- The text is read again. If it isn't as approved, the whole box is written with `text.set {id, slide, text}`.
+
+**Limits:** several changed places give several undo steps. A new line looks like the line above it, also when that ends in bold.
+
 ## Proposed changes to today's bridge
 
-Five, each with a clear gain. The tool and the card stay the same.
+Three, each with a clear gain. The tool and the card stay the same.
 
-### 1. Write with `text.replace` instead of `text.set`
+### 1. Lock while the bridge writes
 
-**Problem (tested):** `text.set` removes the emphasis of single words, and when the first word is bold or a link, the whole box becomes it.
-
-**Change:** compare the old and the new text line by line.
-
-- Same number of lines: for each changed line, one `text.replace` with only the part that differs:
-  `{"text":"12","with":"14","matchCase":true,"at":{"slide":1,"shape":262,"para":1,"start":21,"end":23}}`. `slide` and `para` count from 0; `start` and `end` are characters, not bytes. If only something is added, take one neighbouring character along, since `text` must not be empty.
-- Lines added or removed: `text.edit {id}`, `text.select {anchor:[p,c], caret:[p,c]}` around the difference, `text.insert {text}` or `text.delete`, `text.exit`. Don't use `text.replace` for a new line: it makes a line break inside the bullet, not a new bullet.
-
-**Gain (tested):** seven kinds of correction gave exactly the new text. Bold words stayed bold, and a new bullet in the middle left the other indents alone. `text.replace` with an old place that no longer fits answers "no matches" and changes nothing.
-
-**Limits:** several changed lines give several undo steps. When an indented line was removed, the line after it took over its indent.
-
-**Until then:** a fixed text on every `ret_tekst` card: "Hele teksten i boksen skrives om. Fremhævede ord kan miste fremhævningen, eller hele boksen kan få den."
-
-### 2. Don't move the user
-
-**Problem (tested):** `slide.go` before `text.set` takes the user's text cursor away. What they type next is lost.
-
-**Change:** leave `slide.go` out when a text is approved. `text.set` and `text.replace` take the slide themselves (`slide`, and `at.slide`).
-
-**Gain (tested):** the user went on typing on slide 2 while a text on slide 5 was changed, and no letters were lost.
-
-### 3. Lock while the bridge writes
-
-**Problem:** the bridge doesn't lock DeckCraft today. `inert` on the frame alone isn't enough either: four of four letters still reached the slide (**tested**).
+**Problem:** the bridge doesn't lock DeckCraft while it writes. For text and new slides nothing gets lost any more, but part 2 has commands that need several calls. `inert` on the frame alone isn't enough either: four of four letters still reached the slide (**tested**).
 
 **Change:** set `inert` **and** move the focus out, for example to a visible "Agenten arbejder" field. Unlock in a `finally`, so the lock also opens after an error and a timeout.
 
 **Gain (tested):** no letters got through.
 
-### 4. Roll back when a later call fails
+### 2. Roll back when a later call fails
 
 **Problem:** if `insert.textBox` fails after `slide.new`, a slide without its text is left.
 
@@ -134,7 +122,7 @@ Five, each with a clear gain. The tool and the card stay the same.
 
 **Gain (tested):** after a failed second step the slide was as before.
 
-### 5. Tie `nyt_dias` to a slide, not a number
+### 3. Tie `nyt_dias` to a slide, not a number
 
 **Problem:** `efter` is a number, and the order isn't checked. If slides were moved, or an earlier card was rejected, the new slide lands in the wrong place.
 
@@ -150,7 +138,7 @@ None of this exists in Iqra today. It uses the same pattern as the four tools in
 
 | Tool | Input | Answer | Becomes in DeckCraft |
 |---|---|---|---|
-| `foreslaa_paa_dias` | As today | As today | As today, best with proposals 1 to 5 |
+| `foreslaa_paa_dias` | As today | As today | As today, best with proposals 1 to 3 |
 | `brug_vaerktoej` | `slide`, `objekt`, `find`, `afsnit`, `celle`, `trin` (1 to 10), `begrundelse` | A fixed text that proposals are shown, or an error in Danish | On display: a card, nothing in the presentation. On approval: go to the place, one `execute` per step, back again |
 | `find_vaerktoejer` | `soeg` | Up to 12 of `vaerktoej`, `navn`, `findesUnder`, `indstillinger` | Nothing; searches the stored result of `commands()`, only approved commands |
 | `laeg_plan` | `trin` (1 to 8) | The user's decision | Nothing |
@@ -252,11 +240,14 @@ The model gets text only, so the picture is for the user.
 
 **Why not in the user's document (tested):** change, render and undo restores the text, but the change stays in the redo list. One press on redo puts a proposal into the presentation that nobody has approved. The user's own redo steps are lost too (`push_undo` in `crates/engine/src/lib.rs`).
 
+## PDF
+
+PDF and other exports arrive as `deckcraft:save` with `saveAs: false`, like an ordinary save, but with another name, such as `Presentation2.pdf`. **Tested in Iqra:** it becomes a file of its own, the presentation stays open, and approvals that wait go with the presentation and not with the PDF.
+
 ## To check in Iqra
 
 These may already be handled. They are questions, not proposals.
 
-- PDF and other exports arrive as `deckcraft:save` with `saveAs: false`, like an ordinary save, but with another name, such as `Presentation2.pdf` (**tested**). Does Iqra keep them apart from the presentation itself?
 - When `efter` is left out, is "last" decided when the proposal is made or when it is approved?
 - What is stored for a proposal when `window.deckcraft` answers "did not answer within 30 s"?
 - What does the user see if Convex can't store the bytes from `deckcraft:save`? DeckCraft has by then marked the presentation as saved (**tested**).
