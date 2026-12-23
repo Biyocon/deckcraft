@@ -43,7 +43,7 @@ Rules for `ret_tekst`:
 - Copy every line you are not changing, letter by letter. A line you leave out is deleted.
 - One proposal per box. Put all changes to a box in it: the second one would be refused, because the text has changed.
 - One bullet per line, without a bullet sign.
-- If the user says that words in the box are bold, coloured or a link and must stay so: don't propose. Say that the correction rewrites the whole box, and that they should correct the word on the slide themselves.
+- Bold words, colours, links and indents stay as they are: Iqra only replaces the words that differ. A new line looks like the line above it. You can't see or change any of it, so don't promise how a word looks.
 
 Rules for `nyt_dias`:
 
@@ -54,15 +54,14 @@ Rules for `nyt_dias`:
 
 ## Message form for part 1
 
-Every `ret_tekst` answer has these three parts, in the chat message:
+Every `ret_tekst` answer has these two parts, in the chat message:
 
 1. What changes from and to, and on which slide.
-2. "Hele teksten i boksen skrives om. Er enkelte ord fremhævet, kan fremhævningen forsvinde eller brede sig til hele boksen."
-3. "Jeg kan ikke se sliden, så kig selv på den, når du har godkendt."
+2. "Jeg kan ikke se sliden, så kig selv på den, når du har godkendt."
 
-If the number of lines changes, add: "Er punkter rykket ind, kan indrykningen flytte sig."
+If a line is new, add: "Det nye punkt får samme udseende som linjen over."
 
-Every `nyt_dias` answer says where the slide goes and has part 3.
+Every `nyt_dias` answer says where the slide goes and has part 2.
 
 ## Not possible with part 1
 
