@@ -2,7 +2,7 @@
 
 For developers. The agent doesn't need this file to do its work.
 
-**Source:** the user's description of Iqra at `main`, commit `f0d2047` (2026-12-23). Later the same day the bridge was changed and run (branch `claude/great-curie-64y189` in Iqra). Statements marked **tested** were run against DeckCraft 0.20.0 (`e26adcac`) in Chromium, with a test copy of the bridge. `main` pointed at the official 0.20.0 at that time; the update to `e26adcac` was ready but not merged.
+**Source:** the user's description of Iqra at `main`, commit `f0d2047` (2026-12-23). Later the same day the bridge was changed and part 1 was run in Iqra itself (Iqra #241). The lock in the box that is corrected (Iqra #242) and attached pictures (Iqra #244) are described from Iqra's code at `b531e2a`. Statements marked **tested** were run against DeckCraft 0.20.0 (`e26adcac`) in Chromium, with a test copy of the bridge. Iqra runs DeckCraft from `e26adcac`.
 
 # Part 1: works today
 
@@ -21,6 +21,10 @@ Model ─tool call─> Convex ─proposal─> chat panel ─MessagePort─> brid
 ```
 
 Iqra and DeckCraft have **different** origins; the bridge and DeckCraft share one. **Tested:** a page on another origin got no messages from DeckCraft and could not read `window.deckcraft`. A bridge on DeckCraft's origin worked.
+
+## Pictures from the user
+
+Up to three of the newest pictures in the conversation go to the model in a message of their own: `{"billeder":[{"billede":1,"navn":"slide.png","sendtMedSpoergsmaalet":true}]}`. When the model can't see pictures, the message only has the names and `bemaerk`. There is no tool that puts a picture into a presentation; the one for logos is only for documents and PDFs.
 
 ## The model's tool
 
@@ -98,6 +102,7 @@ Built in Iqra on 23 December 2026 (`artifacts/craft-host/page/slideText.js`) and
   `{"text":"12","with":"14","matchCase":true,"at":{"slide":1,"shape":262,"para":1,"start":21,"end":23}}`. `slide` and `para` count from 0; `start` and `end` are characters, not bytes. What is only added takes a neighbouring word along, since `text` must not be empty.
 - A line that is added or removed: `text.edit`, `text.select`, `text.insert` or `text.delete`, `text.exit`. Not `text.replace`, which makes a line break inside the bullet.
 - `text.replace` takes the slide itself, so the user is not moved. The others work on the slide in front. They are sent in one go together with the way back to the user's slide and cursor. DeckCraft runs calls that wait together before it looks at the keyboard, so no letter is lost.
+- If the user writes in the very box that is corrected, the bridge locks DeckCraft, keeps the letters typed meanwhile and puts them in at the cursor (`hold` in `bridge.js`). If the text of the box is no longer the old one, nothing is written.
 - The text is read again. If it isn't as approved, the whole box is written with `text.set {id, slide, text}`.
 
 **Limits:** several changed places give several undo steps. A new line looks like the line above it, also when that ends in bold.
@@ -108,9 +113,9 @@ Three, each with a clear gain. The tool and the card stay the same.
 
 ### 1. Lock while the bridge writes
 
-**Problem:** the bridge doesn't lock DeckCraft while it writes. For text and new slides nothing gets lost any more, but part 2 has commands that need several calls. `inert` on the frame alone isn't enough either: four of four letters still reached the slide (**tested**).
+**Problem:** the bridge only locks DeckCraft when the user writes in the box that is corrected. For text and new slides that is enough, but part 2 has commands that need several calls. `inert` on the frame alone isn't enough either: four of four letters still reached the slide (**tested**).
 
-**Change:** set `inert` **and** move the focus out, for example to a visible "Agenten arbejder" field. Unlock in a `finally`, so the lock also opens after an error and a timeout.
+**Change:** use the same lock around every command in part 2: set `inert` **and** move the focus out, for example to a visible "Agenten arbejder" field. Unlock in a `finally`, so the lock also opens after an error and a timeout.
 
 **Gain (tested):** no letters got through.
 
@@ -231,7 +236,7 @@ The third check stopped a chart without a title in two of the tests. It must be 
 
 ## Later: a picture before and after
 
-The model gets text only, so the picture is for the user.
+The picture is for the user. A model that can see pictures could get it too, but the user still decides.
 
 - **Before:** `file.render {slide, scale}` gives a PNG of the slide in about 0.1 second. It changes nothing.
 - **After:** make it in a **copy**, never in the user's own document. Take the bytes with `file.saveBytes {format: "pptx"}`, open them with `file.openBytes` in a second, separate DeckCraft in the bridge, run the steps there and use `file.render`. Then throw the copy away.
