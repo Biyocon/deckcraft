@@ -4,7 +4,7 @@
 
 - **Tested:** 0.20.0, commit `e26adcac`, browser build in Chromium. Every command below ran, changed the saved .pptx, and one undo gave the same file back.
 - **Headless:** the same 333 engine commands with the same parameters. **Desktop:** not tested.
-- **Iqra's bridge** was tested from its description, not with Iqra's code.
+- **Part 1** also ran in Iqra itself, with real approvals. **Part 2** ran through a test copy of the bridge, made from Iqra's description.
 
 Classes: **change** = propose first. **always** = deletes or overwrites, so quote what is lost and never treat a general permission as approval.
 

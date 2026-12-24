@@ -4,7 +4,7 @@ Every call was run against DeckCraft 0.20.0 (`e26adcac`) in the browser, through
 
 "…" in a `begrundelse` or message means the fixed sentences in SKILL.md. Write them out.
 
-**Part 1, works today:** 1 Correct text · 2 Shorten or rewrite · 3 Add a bullet · 4 New slide · 5 Several new slides · 6 Search and replace · 7 Undo · 8 What you can't do
+**Part 1, works today:** 1 Correct text · 2 Shorten or rewrite · 3 Add a bullet · 4 New slide · 5 Several new slides · 6 Search and replace · 7 Undo · 8 What you can't do · 8a An attached picture
 
 **Part 2, needs an extension of Iqra:** 9 Table · 10 Cell and row · 11 Chart · 12 Move, hide, delete · 13 Layout · 14 Notes · 15 Pictures · 16 Emphasis on some words · 17 Look of the presentation
 
@@ -83,6 +83,14 @@ Lines that were removed come back without their own look. For that, and for a ne
 Make no proposal. Example: "Jeg kan ikke lave diagrammer herfra. Vælg Insert › Chart i DeckCraft. Husk at skrive dine egne tal ind, for DeckCraft starter med eksempeltal."
 
 For notes, give the text: "Jeg kan ikke skrive noter herfra. Klik i feltet under sliden, og sæt dette ind: 'Velkommen til alle.'"
+
+## 8a. An attached picture
+
+**A screenshot of a slide.** Find the same slide in the snapshot, and take `dias`, `boks` and the whole text from there. The picture only tells you what the user means, such as a line with a red ring around it. Message: "Jeg har foreslået at rette 12 procent til 14 procent på slide 2, linjen du har markeret på billedet. Jeg kan ikke se, hvordan sliden ser ud bagefter, så kig selv på den, når du har godkendt."
+
+**What is wrong is only in the picture**, such as an amount in a table: say what you read, and that the user corrects it directly on the slide.
+
+**A picture or logo that is to go on a slide.** Make no proposal: "Jeg kan ikke sætte billedet ind på sliden, heller ikke når det er vedhæftet her. Gå til sliden, og vælg Insert › Pictures."
 
 # Part 2: needs an extension of Iqra
 
@@ -174,7 +182,7 @@ Without a note already there, or when the user has said that it must stay:
 
 ## 15. Pictures
 
-You can't insert one. Say: "Jeg kan ikke indsætte billedet herfra. Gå til sliden, vælg Insert › Pictures, og skriv 'fortsæt', så foreslår jeg bredden og en alternativ tekst."
+You can't insert one, not even an attached one. Say: "Jeg kan ikke indsætte billedet herfra. Gå til sliden, vælg Insert › Pictures, og skriv 'fortsæt', så foreslår jeg bredden og en alternativ tekst."
 
 Afterwards, 4 cm wide:
 
